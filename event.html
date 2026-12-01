@@ -837,6 +837,35 @@ footer {
 footer .pb { font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--fog); }
 footer .loc { margin-top: 8px; font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; }
 
+/* ============ STICKY TICKETS BAR ============ */
+/* Long ticket pages keep a way to buy on screen: the bar slides up once the
+   title block's Get tickets button has scrolled away, and slides down again
+   while the checkout itself is on screen. */
+.ev-sticky-cta {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+  padding: 12px clamp(16px, 4vw, 56px) calc(12px + env(safe-area-inset-bottom));
+  background: rgba(7,8,10,0.94); border-top: 1px solid var(--line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transform: translateY(110%); visibility: hidden;
+  transition: transform .3s var(--ease, cubic-bezier(.22,1,.36,1)), visibility 0s linear .3s;
+}
+.ev-sticky-cta.show { transform: none; visibility: visible; transition: transform .3s var(--ease, cubic-bezier(.22,1,.36,1)), visibility 0s; }
+.ev-sticky-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ev-sticky-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ev-sticky-title, .ev-sticky-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-sticky-title { color: var(--silver-text); font-weight: 700; font-size: 15px; }
+.ev-sticky-sub { color: var(--fog); font-size: 13px; letter-spacing: 0.04em; }
+.ev-sticky-cta .btn-metal { flex: none; white-space: nowrap; }
+/* Get tickets links (title block and bar) land with the checkout heading below the fixed header. */
+#book { scroll-margin-top: calc(var(--header-h) + 12px); }
+/* Room under the footer so the bar never covers its last line. */
+body.has-sticky-cta footer { padding-bottom: calc(24px + 76px + env(safe-area-inset-bottom)); }
+@media (max-width: 620px) {
+  .ev-sticky-title { font-size: 14px; }
+  .ev-sticky-cta .btn-metal { padding: 14px 20px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .ev-sticky-cta, .ev-sticky-cta.show { transition: none; } }
+
 @media (max-width: 720px) {
   .nav, .page-intro p { display: none; }
   .brand .wordmark { display: none; }
@@ -1137,6 +1166,17 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
       <div class="loc">Aruba · Bonaire · Curaçao · Caribbean · Global</div>
     </footer>
   </main>
+
+  <!-- Sticky tickets bar: outside <main> so page edits keyed by section position never shift. -->
+  <div class="ev-sticky-cta" id="evStickyCta" aria-hidden="true" inert>
+    <div class="ev-sticky-inner">
+      <div class="ev-sticky-info">
+        <span class="ev-sticky-title" id="evStickyTitle"></span>
+        <span class="ev-sticky-sub" id="evStickySub"></span>
+      </div>
+      <a class="btn-metal" href="#book">Get tickets</a>
+    </div>
+  </div>
 
   <script>
     /* ---------- REVEAL ON SCROLL ---------- */
@@ -1617,6 +1657,18 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
           ev.accentIsOverride || ev.isPerennial ? ev.accent : "",
           !!ev.isPerennial
         );
+        // Sticky tickets bar, only while something can be bought: not before
+        // sales open and not after they end.
+        if (sale !== "upcoming" && sale !== "ended") {
+          const onSale = hasTickets ? ev.tickets.filter((t) => t.sale === "on_sale") : [];
+          // Same first line as the title block's meta (an authored date wins over startDate).
+          const sub = meta.length && !ev.isPerennial ? [meta[0]] : [];
+          // Price first: on a narrow screen the line is cut at its end.
+          if (onSale.length) {
+            sub.unshift("From " + cur(onSale[0].currency) + money(Math.min(...onSale.map((t) => Number(t.price) || 0))));
+          }
+          setupStickyCta(document, window, sub.join(" · "));
+        }
       }
 
       // re-run the reveal observer for the now-visible sections
@@ -1714,6 +1766,39 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
         robots.content = "noindex";
         document.head.appendChild(robots);
       }
+
+      // sticky-cta:start
+      // Shows #evStickyCta once the title block's actions (#evActions) have
+      // scrolled above the viewport, and hides it while #book (the checkout)
+      // is on screen. The title is read when it shows, so page edits apply.
+      function setupStickyCta(doc, win, sub) {
+        const bar = doc.getElementById("evStickyCta");
+        const actions = doc.getElementById("evActions");
+        const book = doc.getElementById("book");
+        if (!bar || !actions || !book || !("IntersectionObserver" in win)) return false;
+        doc.getElementById("evStickySub").textContent = sub || "";
+        doc.body.classList.add("has-sticky-cta");
+        let passed = false;
+        let bookInView = false;
+        const sync = () => {
+          const show = passed && !bookInView;
+          if (show) doc.getElementById("evStickyTitle").textContent = (doc.getElementById("evTitle").textContent || "").trim();
+          bar.classList.toggle("show", show);
+          bar.setAttribute("aria-hidden", show ? "false" : "true");
+          if (show) bar.removeAttribute("inert"); else bar.setAttribute("inert", "");
+        };
+        new win.IntersectionObserver((entries) => {
+          const e = entries[entries.length - 1];
+          passed = !e.isIntersecting && e.boundingClientRect.top < 0;
+          sync();
+        }).observe(actions);
+        new win.IntersectionObserver((entries) => {
+          bookInView = entries[entries.length - 1].isIntersecting;
+          sync();
+        }).observe(book);
+        return true;
+      }
+      // sticky-cta:end
 
       function revealAll() {
         const io = new IntersectionObserver((entries) => {
