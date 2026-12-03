@@ -720,6 +720,9 @@ main.detail { padding: 0; padding-top: var(--header-h); } /* hero starts below t
 .ev-titleblock { padding-top: clamp(54px, 8vh, 92px); padding-bottom: clamp(36px, 5vh, 64px); }
 .ev-notfound { padding-top: clamp(140px, 22vh, 220px); min-height: 62vh; }
 .ev-titleblock h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(52px, 9vw, 150px); line-height: 0.86; letter-spacing: -0.03em; text-transform: uppercase; color: var(--silver-text); margin: 16px 0 0; }
+/* Accented capitals (KÒRÁ, BASILÁ, ÇAO) reach above the cap height, so at
+   0.86 they ran into the line above. Titles with an accent get a full line. */
+.ev-titleblock h1.has-marks { line-height: 1; }
 .ev-titleblock .ev-sub { font-family: var(--font-display); font-weight: 500; font-size: clamp(18px, 2.4vw, 30px); color: var(--silver-text); letter-spacing: 0.01em; margin-top: 10px; }
 .ev-titleblock .ev-venue { margin-top: 28px; font-size: clamp(21px, 2.3vw, 32px); font-weight: 700; letter-spacing: 0.18em; gap: 24px; }
 .ev-titleblock .ev-venue::before, .ev-titleblock .ev-venue::after { width: 72px; height: 3px; }
@@ -1334,6 +1337,14 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
       // ----- TITLE BLOCK -----
       $("evEyebrow").textContent = design.eyebrow || (ev.isPerennial ? "Experience · Curaçao" : "Event · Curaçao");
       $("evTitle").textContent = design.displayTitle || ev.title;
+      // site-overrides.js may replace the title text later (a staff rename or
+      // a styled title), so the accent check follows every change to it.
+      const markTitleAccents = () => {
+        const title = $("evTitle");
+        title.classList.toggle("has-marks", /[\u0300-\u036f]/.test((title.textContent || "").normalize("NFD")));
+      };
+      markTitleAccents();
+      new MutationObserver(markTitleAccents).observe($("evTitle"), { childList: true, characterData: true, subtree: true });
       if (design.subtitle) {
         const sub = document.createElement("div");
         sub.className = "ev-sub";
