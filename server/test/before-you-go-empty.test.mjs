@@ -30,7 +30,7 @@ function extractFunction(name) {
 }
 
 const ctx = vm.createContext({});
-vm.runInContext(`${extractFunction("practicalInfoCells")}; this.run = practicalInfoCells;`, ctx);
+vm.runInContext(`${extractFunction("fromPrice")}; ${extractFunction("practicalInfoCells")}; this.run = practicalInfoCells;`, ctx);
 const CURRENCY = { USD: "$" };
 const cur = (code) => CURRENCY[code] || (code ? code + " " : "$");
 const money = (n) => String(Number(n));
