@@ -228,10 +228,15 @@ test("the slug page of a hidden Guide event is the site's not found response", a
       params: { slug: "kaya-kaya-festival-2026" },
       getHomepageEvents: async (c) => Response.json(await buildHomepageFeed(c, {})),
     };
-    context.env.ASSETS = { fetch: async () => new Response("<html data-event-id=\"\"></html>", { status: 200 }) };
+    const NOT_FOUND_PAGE = "<html><h1>Page not found</h1></html>";
+    context.env.ASSETS = {
+      fetch: async (input) => new URL(input.url || input).pathname === "/404"
+        ? new Response(NOT_FOUND_PAGE, { status: 200 })
+        : new Response("<html data-event-id=\"\"></html>", { status: 200 }),
+    };
     const response = await getSlug(context);
     assert.equal(response.status, 404);
-    assert.equal(await response.text(), "Not found");
+    assert.equal(await response.text(), NOT_FOUND_PAGE, "the site 404 page, never the event template");
   });
 });
 
