@@ -1543,6 +1543,22 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
       }
       if (practical.show) $("evInfoSection").hidden = false;
 
+      // "From …" for a ticket list, shared by Before You Go and the sticky
+      // bar. It quotes what can be bought now; with nothing on sale yet, the
+      // tiers still to open. Year-round tours' tickets carry no sale field and
+      // count as buyable. Tiers whose sale ended never set it, except on a
+      // past page, which keeps its record of every tier. The amount keeps its
+      // own ticket's currency.
+      function fromPrice(tickets, isPast, cur, money) {
+        if (!Array.isArray(tickets) || !tickets.length) return "";
+        const priced = isPast ? tickets
+          : tickets.some((t) => t.sale === "on_sale") ? tickets.filter((t) => t.sale === "on_sale")
+          : tickets.filter((t) => t.sale !== "ended");
+        if (!priced.length) return "";
+        const cheapest = priced.reduce((a, b) => ((Number(b.price) || 0) < (Number(a.price) || 0) ? b : a));
+        return "From " + cur(cheapest.currency) + money(cheapest.price);
+      }
+
       // Before You Go cells. Returns { cells, show }.
       // The automatic "Tickets — From …" cell only repeats the price list,
       // so it never opens Before You Go on its own: with no authored
@@ -1564,17 +1580,8 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
         if (!cells.length && ev.isPerennial) cells.push(["Availability", "Flexible dates"]);
         if (!design.practicalInfo && ev.isPerennial) cells.push(["Location", "Curaçao"]);
         const show = cells.length > 0;
-        // "From" quotes what can be bought now; with nothing on sale yet, the
-        // tiers still to open. Tiers whose sale ended never set it (a past page
-        // keeps its record of every tier).
-        const priced = !hasTickets ? [] : isPast ? ev.tickets
-          : ev.tickets.some((t) => t.sale === "on_sale") ? ev.tickets.filter((t) => t.sale === "on_sale")
-          : ev.tickets.filter((t) => t.sale !== "ended");
-        if (priced.length) {
-          const min = Math.min(...priced.map((t) => Number(t.price) || 0));
-          const code = priced[0].currency;
-          cells.push(["Tickets", "From " + cur(code) + money(min)]);
-        }
+        const from = fromPrice(hasTickets ? ev.tickets : [], isPast, cur, money);
+        if (from) cells.push(["Tickets", from]);
         return { cells, show };
       }
 
@@ -1658,16 +1665,10 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
           !!ev.isPerennial
         );
         // Sticky tickets bar, only while something can be bought: not before
-        // sales open and not after they end.
+        // sales open and not after they end. Its price follows the same rule
+        // as Before You Go.
         if (sale !== "upcoming" && sale !== "ended") {
-          const onSale = hasTickets ? ev.tickets.filter((t) => t.sale === "on_sale") : [];
-          // Same first line as the title block's meta (an authored date wins over startDate).
-          const sub = meta.length && !ev.isPerennial ? [meta[0]] : [];
-          // Price first: on a narrow screen the line is cut at its end.
-          if (onSale.length) {
-            sub.unshift("From " + cur(onSale[0].currency) + money(Math.min(...onSale.map((t) => Number(t.price) || 0))));
-          }
-          setupStickyCta(document, window, sub.join(" · "));
+          setupStickyCta(document, window, fromPrice(hasTickets ? ev.tickets : [], false, cur, money));
         }
       }
 
@@ -1769,33 +1770,73 @@ html[data-presidente-event="8088"] .btn-metal:hover { background: #4cba57; box-s
 
       // sticky-cta:start
       // Shows #evStickyCta once the title block's actions (#evActions) have
-      // scrolled above the viewport, and hides it while #book (the checkout)
-      // is on screen. The title is read when it shows, so page edits apply.
-      function setupStickyCta(doc, win, sub) {
+      // gone up under the fixed header, and hides it while the checkout
+      // (#book) is in view. The title and date line are read from the title
+      // block each time the bar shows, so page edits apply; `price` is the
+      // "From …" line from the ticket data.
+      function setupStickyCta(doc, win, price) {
         const bar = doc.getElementById("evStickyCta");
         const actions = doc.getElementById("evActions");
         const book = doc.getElementById("book");
         if (!bar || !actions || !book || !("IntersectionObserver" in win)) return false;
-        doc.getElementById("evStickySub").textContent = sub || "";
         doc.body.classList.add("has-sticky-cta");
+        const header = doc.querySelector(".header");
         let passed = false;
         let bookInView = false;
+        let headerH = -1;
+        let observers = [];
+        // First item of the title block's meta line (a date, or a tour's
+        // days), skipping separators, emptied items, editor buttons and a
+        // price, which the bar already leads with.
+        const metaLine = () => {
+          const host = doc.getElementById("evMeta");
+          for (const item of host && host.children ? Array.from(host.children) : []) {
+            const c = item.classList;
+            if (item.hidden || c.contains("dot") || c.contains("otra-admin-edit-btn") || c.contains("otra-admin-remove-btn")) continue;
+            const text = (item.textContent || "").trim();
+            if (text && !/^from\b/i.test(text)) return text;
+          }
+          return "";
+        };
         const sync = () => {
           const show = passed && !bookInView;
-          if (show) doc.getElementById("evStickyTitle").textContent = (doc.getElementById("evTitle").textContent || "").trim();
+          if (show) {
+            doc.getElementById("evStickyTitle").textContent = (doc.getElementById("evTitle").textContent || "").trim();
+            // Price first: on a narrow screen the line is cut at its end.
+            doc.getElementById("evStickySub").textContent = [price, metaLine()].filter(Boolean).join(" · ");
+          }
           bar.classList.toggle("show", show);
           bar.setAttribute("aria-hidden", show ? "false" : "true");
           if (show) bar.removeAttribute("inert"); else bar.setAttribute("inert", "");
         };
-        new win.IntersectionObserver((entries) => {
-          const e = entries[entries.length - 1];
-          passed = !e.isIntersecting && e.boundingClientRect.top < 0;
-          sync();
-        }).observe(actions);
-        new win.IntersectionObserver((entries) => {
-          bookInView = entries[entries.length - 1].isIntersecting;
-          sync();
-        }).observe(book);
+        // The header covers the top of the screen, so the title block's
+        // button counts as gone once it is under the header. The checkout
+        // fades in as it arrives, so the bar stays until the checkout is a
+        // fifth of the way up the screen.
+        const watch = () => {
+          const h = header ? Math.round(header.getBoundingClientRect().height) : 0;
+          if (h === headerH) return;
+          headerH = h;
+          observers.forEach((o) => o.disconnect());
+          const top = -h + "px";
+          const onActions = new win.IntersectionObserver((entries) => {
+            const e = entries[entries.length - 1];
+            const edge = e.rootBounds ? e.rootBounds.top : h;
+            passed = !e.isIntersecting && e.boundingClientRect.top < edge;
+            sync();
+          }, { rootMargin: top + " 0px 0px 0px" });
+          const onBook = new win.IntersectionObserver((entries) => {
+            bookInView = entries[entries.length - 1].isIntersecting;
+            sync();
+          }, { rootMargin: top + " 0px -20% 0px" });
+          onActions.observe(actions);
+          onBook.observe(book);
+          observers = [onActions, onBook];
+        };
+        watch();
+        // The header is shorter on phones; turning a phone across that width
+        // re-aims the observers.
+        if (typeof win.addEventListener === "function") win.addEventListener("resize", watch, { passive: true });
         return true;
       }
       // sticky-cta:end
