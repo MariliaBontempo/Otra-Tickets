@@ -15,6 +15,7 @@ Powered by Otra Guide.
 | `/events` | — | Retired. Permanently redirects to `/` (see `RETIRED_PATHS` in `functions/[slug].js`). |
 | `/clearboat` | `clearboat.html` | **Clearboat West Coast Tour** — a single cinematic event detail page: hero, story, video slot, highlights, practical info, rates, a working booking calendar → checkout mock, and a "Pairs Well With" related row. |
 | `/admin/` | `admin/index.html` | Staff-only editor for site-side event/page overrides. |
+| any missing path | `404.html` | **Page not found**, served with status 404 for every unknown address (old or mistyped event links included). Buttons into the live storefront rows (`/#this-week`, `/#tours-adventures`, `/#upcoming`), event cards from `/api/homepage-events` (events matching the broken address first, otherwise This Week), and ticket help and organiser links. `noindex`, no Meta pixel, root-absolute assets so it works at any depth. |
 
 Navigation is wired: the storefront cards open their event page, and the logo in
 the header returns to `/` from every page.

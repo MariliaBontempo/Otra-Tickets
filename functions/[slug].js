@@ -95,7 +95,7 @@ export async function onRequestGet(context) {
   } else if (feedHealthy && aliasTarget && aliasTargetPresent) {
     return aliasRedirect(aliasTarget);
   } else {
-    return notFound();
+    return notFound(context);
   }
 
   const id = String(event.id || "");
@@ -292,8 +292,23 @@ function aliasRedirect(location) {
 }
 
 // no-store: a slug that 404s now may become an unlisted link (or the other
-// way round) on the next admin change.
-function notFound() {
+// way round) on the next admin change. The body is the site's 404 page
+// (404.html, fetched as /404 so Pages' pretty URLs serve it without a
+// redirect) so an old or mistyped event link still offers a way back in;
+// plain text only if that page itself cannot be read.
+async function notFound(context) {
+  try {
+    const page = await context.env.ASSETS.fetch(new URL("/404", context.request.url));
+    if (page.ok) {
+      return new Response(page.body, {
+        status: 404,
+        headers: setNoStore(new Headers({ "content-type": "text/html; charset=utf-8" })),
+      });
+    }
+    page.body?.cancel().catch(() => {});
+  } catch {
+    // fall through to the plain answer
+  }
   return new Response("Not found", {
     status: 404,
     headers: setNoStore(new Headers({ "content-type": "text/plain; charset=utf-8" })),

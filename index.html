@@ -552,6 +552,7 @@ body { margin: 0; }            /* scrolls: full-bleed hero first, event rows aft
 /* the events storefront, revealed by scrolling down from the hero */
 .store { padding-top: 64px; }  /* trims the inherited main padding to a clean gap */
 #rows { scroll-margin-top: var(--header-h); }
+.row[data-row-id] { scroll-margin-top: calc(var(--header-h) + 12px); }
 /* FIXED 1920×1080 design canvas — scaled to COVER the hero section. Anchored
    to the TOP (not centered): the hero box is wider than 16:9 now that it sits
    below the header, so some vertical crop is unavoidable — it must all land
@@ -1017,6 +1018,18 @@ body { margin: 0; }            /* scrolls: full-bleed hero first, event rows aft
       }
       if (scrollWhenReady && rowsTarget) {
         requestAnimationFrame(() => rowsTarget.scrollIntoView({ block: "start" }));
+        return;
+      }
+      // Rows render after load, so the browser's own jump to /#this-week
+      // finds nothing; scroll to the named row (or the rows) once they exist.
+      let want = "";
+      try { want = decodeURIComponent(location.hash.slice(1)); } catch (e) { want = ""; }
+      if (want && rowsTarget) {
+        // /#rows too: the browser's own jump ran while the page was still
+        // short, so it stops above the rows.
+        const target = want === "rows" ? rowsTarget : Array.from(rowsTarget.querySelectorAll("[data-row-id]"))
+          .find((el) => el.dataset.rowId === want);
+        if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
       }
     }
 
@@ -1098,6 +1111,9 @@ body { margin: 0; }            /* scrolls: full-bleed hero first, event rows aft
       const sec = document.createElement("section");
       sec.className = "row";
       sec.id = "row-" + rowIndex;
+      // Stable feed row id (this-week, upcoming, tours-adventures, ...) so a
+      // link like /#this-week (the 404 page's buttons) lands on that row.
+      if (row.id) sec.dataset.rowId = String(row.id);
 
       if (row.title) {
         const head = document.createElement("div");

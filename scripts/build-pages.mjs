@@ -7,6 +7,7 @@ const projectRoot = dirname(root);
 const dist = join(projectRoot, "dist");
 
 const copyEntries = [
+  "404.html",
   "admin",
   "assets",
   "clearboat.html",

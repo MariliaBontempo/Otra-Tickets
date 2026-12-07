@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Page not found | Otra Tickets</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<!-- This page is served for every missing URL, at any depth (/a/b/c), so
+     every asset path here is root-absolute. No Meta pixel: most 404 hits are
+     crawlers and dead links, which would only add noise to the ad audiences. -->
+<style>
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/inter-400.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/inter-500.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/inter-600.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/inter-700.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 800; font-display: swap; src: url("/fonts/inter-800.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 900; font-display: swap; src: url("/fonts/inter-900.woff2") format("woff2"); }
+
+/* Same tokens as index.html and event.html */
+:root {
+  --ink: #07080a;
+  --ink-2: #0c0e12;
+  --ink-3: #12151b;
+  --line: #1c212a;
+  --silver-text: #dfe3e8;
+  --fog: #9aa1ab;
+  --fog-2: #5d646e;
+  --steel: #3f7cc4;
+  --steel-text: #8fbce9;
+  --steel-soft: rgba(74,140,214,0.72);
+  --steel-glow: rgba(63,124,196,0.30);
+  --metal: linear-gradient(176deg,#eef1f4 0%,#c2c8d0 40%,#8e949d 62%,#e4e8ec 100%);
+  --header-h: 128px;
+  --ease: cubic-bezier(.22,1,.36,1);
+  --font-display: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scrollbar-width: thin; scrollbar-color: #2a3340 #07080a; }
+@supports (overflow-x: clip) { html { overflow-x: clip; } }
+@supports not (overflow-x: clip) { html { overflow-x: hidden; } }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #07080a; }
+::-webkit-scrollbar-thumb { background: #2a3340; border-radius: 8px; border: 2px solid #07080a; }
+::-webkit-scrollbar-thumb:hover { background: #3f7cc4; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--fog);
+  background: #000;
+  min-height: 100vh;
+  background-image: linear-gradient(rgba(7,8,10,0.55), rgba(7,8,10,0.78)), url("/uploads/BG_Otra_Black_Texture.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ HEADER (as on the storefront) ============ */
+.header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--header-h);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 0 clamp(16px, 2vw, 28px);
+  background: linear-gradient(180deg, #07080a, #0b0d11);
+  border-bottom: 1px solid var(--line);
+  transform: translateZ(0);
+}
+.brand { display: flex; align-items: center; gap: 20px; flex-shrink: 0; text-decoration: none; color: inherit; }
+.brand img { width: 84px; height: 84px; display: block; }
+.brand .wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: 0.05em;
+  color: var(--silver-text);
+  text-transform: uppercase;
+  line-height: 1;
+}
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+.signin {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--silver-text);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 12px 24px;
+  text-decoration: none;
+  transition: border-color 0.25s ease, color 0.25s ease;
+  white-space: nowrap;
+}
+.signin:hover { border-color: var(--steel-soft); }
+
+/* ============ NOT FOUND BLOCK (event.html's not found state, extended) ============ */
+main { padding-top: var(--header-h); }
+.section-pad { padding: clamp(46px, 6vh, 88px) clamp(22px, 5vw, 80px); max-width: 1240px; margin: 0 auto; }
+.nf { padding-top: clamp(84px, 14vh, 160px); padding-bottom: clamp(36px, 5vh, 64px); }
+.ev-eyebrow {
+  display: inline-flex; align-items: center; gap: 18px;
+  font-size: 16px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--steel-text);
+}
+.ev-eyebrow::before, .ev-eyebrow::after { content: ""; width: 44px; height: 2px; background: var(--steel); display: inline-block; }
+.nf h1 {
+  font-family: var(--font-display); font-weight: 900;
+  font-size: clamp(52px, 9vw, 150px); line-height: 0.86; letter-spacing: -0.03em;
+  text-transform: uppercase; color: var(--silver-text); margin: 16px 0 0;
+  text-wrap: balance;
+}
+.nf .ev-tag { margin-top: 22px; max-width: 680px; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.55; color: var(--fog); text-wrap: pretty; }
+.ev-hero-actions { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+
+.btn-metal {
+  font-family: var(--font-body); font-weight: 600; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--metal); color: #0a0c0f; border: none; border-radius: 999px;
+  padding: 16px 32px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+  transition: transform .25s var(--ease), box-shadow .25s ease;
+}
+.btn-metal:hover { transform: translateY(-2px); box-shadow: 0 10px 34px rgba(196,202,209,0.22); }
+.btn-ghost {
+  font-family: var(--font-body); font-weight: 500; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase;
+  background: transparent; color: var(--silver-text); border: 1px solid var(--line); border-radius: 999px;
+  padding: 15px 28px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+  transition: border-color .25s ease, color .25s ease;
+}
+.btn-ghost:hover { border-color: var(--steel-soft); }
+.btn-metal:focus-visible, .btn-ghost:focus-visible, .signin:focus-visible, .card:focus-visible, .help a:focus-visible, .brand:focus-visible {
+  outline: 2px solid var(--steel-text); outline-offset: 3px;
+}
+
+/* ---- Event suggestions: the storefront row heading + card, in a grid ---- */
+.picks { padding-top: 0; }
+.picks[hidden] { display: none; }
+.row-head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 16px; }
+.row-head h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--silver-text);
+}
+.row-head .see-all {
+  margin-left: auto;
+  font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--fog); text-decoration: none; transition: color 0.25s ease;
+  white-space: nowrap;
+}
+.row-head .see-all:hover { color: var(--steel); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+/* 4, 2 or 1 columns: four cards always fill whole rows */
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.card {
+  display: block;
+  min-width: 0;
+  background: #050507;
+  border: 2px solid var(--steel-soft);
+  border-radius: 26px;
+  padding: 16px;
+  overflow: hidden;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 0 16px var(--steel-glow);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.card:hover {
+  border-color: #6fa8e8;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.55), 0 0 28px rgba(74,140,214,0.55);
+}
+.card-frame { overflow: hidden; border-radius: 22px; }
+.card-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  border-radius: 22px;
+  background: #000;
+  transition: transform 0.6s var(--ease);
+}
+.card:hover .card-img { transform: scale(1.09); }
+.card-body { padding: 18px 8px 16px; }
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #B8B8B8;
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.card-venue { margin-top: 8px; font-weight: 600; font-size: 15px; color: #9b9999; overflow-wrap: anywhere; }
+.card-date { margin-top: 5px; font-size: 15px; font-weight: 700; color: #b8bec7; }
+
+/* ---- Help strip: hairline cells like the event page's practical info ---- */
+.help {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  border: 1px solid var(--line);
+  background: rgba(12,14,18,0.6);
+}
+.help > div { padding: 26px 28px; }
+.help > div + div { border-left: 1px solid var(--line); }
+.help .k { font-size: 12px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--fog-2); }
+.help p { margin-top: 10px; font-size: 16px; line-height: 1.55; color: var(--fog); }
+.help a { color: var(--silver-text); text-decoration: none; border-bottom: 1px solid var(--steel-soft); transition: color .2s ease, border-color .2s ease; }
+.help a:hover { color: var(--steel-text); border-color: var(--steel-text); }
+
+footer { text-align: center; padding: 48px 20px 24px; color: var(--fog-2); }
+footer .pb { font-family: var(--font-display); font-style: italic; font-size: 14px; color: var(--fog); }
+footer .loc { margin-top: 8px; font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; }
+
+/* reveal, as on the event page */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 720px) {
+  :root { --header-h: 84px; }
+  .header { gap: 10px; }
+  .brand img { width: 52px; height: 52px; }
+  .brand .wordmark { display: none; }
+  .signin { padding: 10px 16px; font-size: 13px; }
+  .ev-eyebrow { font-size: 13px; gap: 12px; }
+  .ev-eyebrow::before, .ev-eyebrow::after { width: 28px; }
+  .ev-hero-actions { gap: 12px; }
+  .ev-hero-actions a { width: 100%; justify-content: center; }
+  .help > div + div { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 380px) {
+  .btn-ghost { padding: 13px 20px; font-size: 13px; letter-spacing: 0.1em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .card, .card-img, .btn-metal { transition: none; }
+  .card:hover .card-img { transform: none; }
+}
+</style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="/">
+      <picture style="display:contents">
+        <source type="image/avif" srcset="/uploads/variants/otra-tickets-logo-84.avif 1x, /uploads/variants/otra-tickets-logo-168.avif 2x, /uploads/variants/otra-tickets-logo-252.avif 3x">
+        <source type="image/webp" srcset="/uploads/variants/otra-tickets-logo-84.webp 1x, /uploads/variants/otra-tickets-logo-168.webp 2x, /uploads/variants/otra-tickets-logo-252.webp 3x">
+        <img src="/uploads/variants/otra-tickets-logo-84.webp" alt="Otra Tickets" width="84" height="84" decoding="async">
+      </picture>
+      <span class="wordmark">Otra Tickets</span>
+    </a>
+    <div class="header-actions">
+      <a class="signin" href="/#rows">All events</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-pad nf" data-screen-label="Not found">
+      <span class="ev-eyebrow">Error 404</span>
+      <h1>Page not found</h1>
+      <p class="ev-tag">The link may be out of date, or the event has already happened. Here's what's on in Curaçao instead.</p>
+      <nav class="ev-hero-actions" aria-label="Where to next">
+        <a class="btn-metal" href="/#rows">Browse all events</a>
+        <a class="btn-ghost" href="/#this-week" data-row="this-week">This Week</a>
+        <a class="btn-ghost" href="/#tours-adventures" data-row="tours-adventures">Tours &amp; Adventures</a>
+        <a class="btn-ghost" href="/#upcoming" data-row="upcoming">Upcoming Events</a>
+      </nav>
+    </section>
+
+    <section class="section-pad picks" id="picks" hidden aria-labelledby="picksTitle">
+      <div class="row-head">
+        <h2 id="picksTitle">This Week</h2>
+        <a class="see-all" id="picksAll" href="/#this-week">See all</a>
+      </div>
+      <div class="grid" id="picksGrid"></div>
+    </section>
+
+    <section class="section-pad">
+      <div class="help">
+        <div>
+          <span class="k">Bought tickets?</span>
+          <p>They're in your confirmation email. Can't find them? Write to <a href="mailto:info@otraguide.com?subject=Help%20with%20my%20Otra%20tickets">info@otraguide.com</a> and we'll resend them.</p>
+        </div>
+        <div>
+          <span class="k">Running an event?</span>
+          <p>Sell tickets in Curaçao, Aruba and Bonaire with Otra. <a href="https://www.otraguide.com/ticketing/landing/?utm_source=otratickets&amp;utm_medium=referral&amp;utm_campaign=404_page">See how it works</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="pb">Powered by Otra Guide.</div>
+    <div class="loc">Aruba · Bonaire · Curaçao · Caribbean · Global</div>
+  </footer>
+
+<script>
+(function () {
+  // Live events from the storefront feed: the row buttons point only at rows
+  // that exist right now, and the cards are either events that match the
+  // broken address (an old or mistyped event link) or what's on this week.
+  var MAX_CARDS = 4;
+  var STOP = {
+    the: 1, and: 1, for: 1, with: 1, from: 1, tickets: 1, ticket: 1, event: 1,
+    events: 1, curacao: 1, html: 1, www: 1, page: 1, otra: 1
+  };
+
+  function words(text) {
+    return String(text || "")
+      .toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .split(/[^a-z0-9]+/)
+      .filter(function (w) { return w.length >= 3 && !STOP[w] && !/^\d+$/.test(w); });
+  }
+
+  function pathWords() {
+    var path = location.pathname;
+    try { path = decodeURIComponent(path); } catch (e) { /* keep raw */ }
+    var seen = {};
+    return words(path).filter(function (w) { return seen[w] ? false : (seen[w] = true); });
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var opts = { timeZone: "America/Curacao" };
+    return d.toLocaleDateString("en-US", Object.assign({ weekday: "short", month: "long", day: "numeric" }, opts));
+  }
+
+  function card(ev) {
+    var a = document.createElement("a");
+    a.className = "card";
+    a.href = "/" + ev.slug;
+    var frame = document.createElement("div");
+    frame.className = "card-frame";
+    var img = document.createElement("img");
+    img.className = "card-img";
+    // Some feed images are relative ("uploads/..."); this page can sit at
+    // any depth, so anchor them at the site root.
+    img.src = /^(?:https?:)?\/|^data:/.test(ev.img) ? ev.img : "/" + ev.img;
+    img.alt = "";
+    img.width = 640; img.height = 360;
+    img.loading = "lazy";
+    img.decoding = "async";
+    frame.append(img);
+    var body = document.createElement("div");
+    body.className = "card-body";
+    var t = document.createElement("div");
+    t.className = "card-title";
+    t.textContent = ev.title;
+    var v = document.createElement("div");
+    v.className = "card-venue";
+    v.textContent = ev.venue || "Curaçao";
+    var dt = document.createElement("div");
+    dt.className = "card-date";
+    dt.textContent = ev.dateLabel || fmtDate(ev.date) || "Flexible dates";
+    body.append(t, v, dt);
+    a.append(frame, body);
+    return a;
+  }
+
+  function render(feed) {
+    var events = feed && Array.isArray(feed.events) ? feed.events : [];
+    var rows = feed && Array.isArray(feed.rows) ? feed.rows : [];
+    var byId = {};
+    events.forEach(function (ev) { if (ev && ev.id != null) byId[String(ev.id)] = ev; });
+    function rowEvents(row) {
+      return (row.eventIds || []).map(function (id) { return byId[String(id)]; })
+        .filter(function (ev) { return ev && ev.slug && ev.img; });
+    }
+    var liveRows = rows.filter(function (row) { return row && row.id !== "past-events" && rowEvents(row).length; });
+    var liveIds = {};
+    liveRows.forEach(function (row) { liveIds[row.id] = row; });
+
+    // A row button stays only while its row is on the storefront.
+    if (rows.length) {
+      document.querySelectorAll("[data-row]").forEach(function (btn) {
+        if (!liveIds[btn.getAttribute("data-row")]) btn.remove();
+      });
+    }
+
+    // Events that are still on (never the Past Events row).
+    var seen = {}, live = [];
+    liveRows.forEach(function (row) {
+      rowEvents(row).forEach(function (ev) {
+        if (!seen[ev.id]) { seen[ev.id] = true; live.push(ev); }
+      });
+    });
+    if (!live.length) return;
+
+    var want = pathWords();
+    var picks = [], title = "", allHref = "/#rows";
+    if (want.length) {
+      picks = live.map(function (ev) {
+        var have = {};
+        words(ev.slug + " " + ev.title).forEach(function (w) { have[w] = true; });
+        var score = want.filter(function (w) { return have[w]; }).length;
+        return { ev: ev, score: score };
+      }).filter(function (m) {
+        return m.score >= 2 || (m.score === 1 && want.length === 1 && want[0].length >= 5);
+      }).sort(function (a, b) {
+        return b.score - a.score || String(a.ev.date || "").localeCompare(String(b.ev.date || ""));
+      }).slice(0, MAX_CARDS).map(function (m) { return m.ev; });
+      if (picks.length) title = "Did you mean one of these?";
+    }
+    if (!picks.length) {
+      var first = liveRows[0];
+      picks = rowEvents(first).slice(0, MAX_CARDS);
+      title = first.title || "What's on";
+      allHref = "/#" + first.id;
+    }
+    if (!picks.length) return;
+
+    document.getElementById("picksTitle").textContent = title;
+    document.getElementById("picksAll").href = allHref;
+    var grid = document.getElementById("picksGrid");
+    picks.forEach(function (ev) { grid.append(card(ev)); });
+    var section = document.getElementById("picks");
+    section.classList.add("reveal");
+    section.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { section.classList.add("in"); }); });
+  }
+
+  fetch("/api/homepage-events")
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(render)
+    .catch(function () { /* the buttons above still work without the feed */ });
+})();
+</script>
+</body>
+</html>

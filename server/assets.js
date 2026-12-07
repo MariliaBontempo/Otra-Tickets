@@ -48,17 +48,28 @@ function matches(pattern, path) {
 
 export function createAssets(distDir, headersFile) {
   const rules = parseHeaderRules(headersFile);
+  // Like Cloudflare Pages: a missing path gets dist/404.html with status 404.
+  // no-store, because a path that is missing now can exist after the next
+  // deploy or admin change.
+  const notFoundFile = join(distDir, "404.html");
+  function notFoundPage() {
+    if (!existsSync(notFoundFile)) return new Response("Not Found", { status: 404 });
+    return new Response(Readable.toWeb(createReadStream(notFoundFile)), {
+      status: 404,
+      headers: { "content-type": MIME[".html"], "cache-control": "no-store" },
+    });
+  }
   return {
     async fetch(input) {
       const url = input instanceof URL ? input : new URL(input.url);
       let pathname;
       try { pathname = decodeURIComponent(url.pathname); } catch { return new Response("Bad Request", { status: 400 }); }
       let rel = normalize(pathname).replace(/^\/+/, "");
-      if (rel.includes("..")) return new Response("Not Found", { status: 404 });
+      if (rel.includes("..")) return notFoundPage();
       let file = join(distDir, rel === "" ? "index.html" : rel);
       if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
       if (!existsSync(file) && !extname(file)) file = file + ".html"; // /event -> event.html
-      if (!existsSync(file) || !statSync(file).isFile()) return new Response("Not Found", { status: 404 });
+      if (!existsSync(file) || !statSync(file).isFile()) return notFoundPage();
       const headers = new Headers({ "content-type": MIME[extname(file).toLowerCase()] || "application/octet-stream" });
       // Match header rules on the same normalized path used to pick the file,
       // so "//admin/" or "/./admin/" get the rules of the file they serve.
